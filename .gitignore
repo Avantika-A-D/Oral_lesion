@@ -1,0 +1,40 @@
+# virtual environments
+.venv/
+venv/
+env/
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# data (never commit datasets; they are large and have their own licenses)
+data/raw/*
+!data/raw/.gitkeep
+data/interim/
+data/processed/
+data/manifests/
+
+# models and outputs (large; regenerate or store elsewhere)
+models/
+artifacts/
+checkpoints/
+*.keras
+*.h5
+*.weights.h5
+runs/
+mlruns/
+wandb/
+
+# frontend
+node_modules/
+frontend/dist/
+
+# secrets and OS/editor files
+.env
+*.pem
+.DS_Store
+Thumbs.db
+.vscode/
