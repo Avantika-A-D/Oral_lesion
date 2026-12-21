@@ -25,18 +25,25 @@ label_rules:
   - {pattern: "oscc|carcinoma|squamous|cancer", cls: OSCC}
   - {pattern: "normal", cls: Normal}
 
+# Approximate patient groups for images with no patient id (Rahman). See src/data/grouping.py.
+grouping:
+  enabled: true
+  method: sequence_cluster # sequence_cluster (uses file numbers) | visual
+  images_per_group: 10     # clusters ~= images / this. Larger = safer against leakage, coarser split.
+  thumb_weight: 0.5
+
 datasets:
   ndb_ufes:
     enabled: true
     root: data/raw/ndb_ufes
     modality: histopathology
     exclude_dir_keywords: [patch]        # we use full images; tiling happens in Phase 2
-    metadata_csv: null                   # null = auto-detect first *.csv under root
+    metadata_csv: data/raw/ndb_ufes/ndb-ufes.csv
     # Candidate column names (case-insensitive). First match wins.
     cols:
-      image: [image, image_name, image.name, path, file, filename]
-      label: [diagnosis, lesion_diagnosis, lesion.diagnosis, label, class]
-      patient: [patient_id, patient.id, patient, patient_number, id_patient]
+      image: [path, image, image_name, filename]
+      label: [TaskIV, diagnosis]
+      patient: [patient_id]
     # Fallbacks when no metadata CSV / column is found
     patient_regex: null                  # e.g. "^(?P<pid>\\d+)[._-]" applied to file stem
   rahman_oral_histo:

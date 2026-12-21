@@ -13,6 +13,7 @@ from .ingest import ingest_all, list_images
 from .validate import validate_manifest
 from .split import make_split, missing_classes
 from .audit import audit
+from .grouping import assign_groups, evaluate_grouping
 
 
 def cmd_inspect(cfg):
@@ -35,6 +36,7 @@ def cmd_run(cfg):
     raw = ingest_all(cfg);                    raw.to_csv(mdir / "manifest_raw.csv", index=False)
     good, bad = validate_manifest(raw, cfg);  good.to_csv(mdir / "manifest_valid.csv", index=False)
     bad.to_csv(mdir / "rejects.csv", index=False)
+    good = assign_groups(good, cfg);          good.to_csv(mdir / "manifest_grouped.csv", index=False)
     split = make_split(good, cfg);            split.to_csv(mdir / "split_manifest.csv", index=False)
     rep = audit(split, bad, cfg, cfg["paths"]["reports"])
     print(f"\nimages={rep['n_images']} patients={rep['n_patients']} rejected={rep['n_rejected']}")
@@ -45,13 +47,25 @@ def cmd_run(cfg):
         print("\nWARNING classes missing from splits:", miss)
 
 
+def cmd_eval_grouping(cfg):
+    """Validate the clustering heuristic on NDB-UFES, where real patient ids exist."""
+    mdir = Path(cfg["paths"]["manifests"])
+    df = pd.read_csv(mdir / "manifest_valid.csv")
+    df = df[df["group_quality"] == "real"].reset_index(drop=True)
+    print(f"evaluating on {len(df)} images / {df['patient_id'].nunique()} real patients")
+    res = evaluate_grouping(df, cfg)
+    print(res.to_string(index=False))
+    Path(cfg["paths"]["reports"]).mkdir(parents=True, exist_ok=True)
+    res.to_csv(Path(cfg["paths"]["reports"]) / "grouping_eval.csv", index=False)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["inspect", "run"])
+    ap.add_argument("command", choices=["inspect", "run", "eval-grouping"])
     ap.add_argument("--config", default="configs/default.yaml")
     a = ap.parse_args()
     cfg = load_config(a.config)
-    {"inspect": cmd_inspect, "run": cmd_run}[a.command](cfg)
+    {"inspect": cmd_inspect, "run": cmd_run, "eval-grouping": cmd_eval_grouping}[a.command](cfg)
 
 
 if __name__ == "__main__":

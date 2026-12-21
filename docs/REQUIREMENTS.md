@@ -139,3 +139,10 @@ raw images + metadata
 | Grad-CAM details | `top_conv`, predicted class by default |
 | No explainability metric | Qualitative review + randomization sanity check (+ optional deletion/insertion) |
 | Ethics/regulatory | De-identified licensed data only; research-use model card |
+
+## Known limitations (from Phase 1)
+- Rahman has no patient IDs; groups are sequence+visual clusters (src/data/grouping.py), leakage protection unverified.
+- Normal class comes only from Rahman; OPMD/Dysplasia only from NDB-UFES (source-shortcut risk).
+- 30 images rejected: 28 identical files with conflicting Normal/OSCC labels, 2 same-label duplicates.
+- Minority-class val/test sets are tiny (OPMD ~6-8, Dysplasia ~8-10 images): use grouped cross-validation in Phase 4 and report per-source metrics.
+- Tiles/patches (Phase 2) must inherit the parent image's group and split.

@@ -52,7 +52,15 @@ def validate_manifest(df: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, pd.Dat
     good_df = pd.DataFrame(good)
     bad_df = pd.DataFrame(bad)
     if not good_df.empty:
-        # Exact duplicates: keep first, log the rest (same bytes = same image).
+        # Identical bytes with DIFFERENT labels: the true label is unknowable, so reject
+        # EVERY copy (keeping one would silently choose a label).
+        conflict = good_df.groupby("sha256")["label"].transform("nunique") > 1
+        if conflict.any():
+            c = good_df[conflict].copy()
+            c["reject_reason"] = "label_conflict_duplicate"
+            bad_df = pd.concat([bad_df, c], ignore_index=True)
+            good_df = good_df[~conflict].reset_index(drop=True)
+        # Exact duplicates with the SAME label: keep first, log the rest.
         dup = good_df.duplicated("sha256", keep="first")
         if dup.any():
             d = good_df[dup].copy()

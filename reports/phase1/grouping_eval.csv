@@ -1,0 +1,5 @@
+images_per_group,n_clusters,largest_cluster,visual_recall,random_baseline,sequence_recall,seq_largest_cluster
+4,59,9,0.123,0.045,0.62,15
+8,29,17,0.191,0.126,0.831,32
+12,20,23,0.254,0.189,0.869,32
+16,16,29,0.322,0.202,0.897,32

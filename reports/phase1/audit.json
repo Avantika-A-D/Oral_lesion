@@ -1,0 +1,65 @@
+{
+  "n_images": 1431,
+  "n_patients": 188,
+  "n_rejected": 30,
+  "reject_reasons": {
+    "label_conflict_duplicate": 28,
+    "exact_duplicate": 2
+  },
+  "group_quality_counts": {
+    "approx_cluster": 1194,
+    "real": 237
+  },
+  "largest_group": 51,
+  "images_per_patient": {
+    "min": 2,
+    "median": 6.0,
+    "max": 51
+  },
+  "class_x_split": {
+    "test": {
+      "Normal": 27,
+      "OPMD": 8,
+      "Dysplasia": 10,
+      "OSCC": 100
+    },
+    "train": {
+      "Normal": 219,
+      "OPMD": 43,
+      "Dysplasia": 71,
+      "OSCC": 810
+    },
+    "val": {
+      "Normal": 29,
+      "OPMD": 6,
+      "Dysplasia": 8,
+      "OSCC": 100
+    }
+  },
+  "class_x_source": {
+    "ndb_ufes": {
+      "Normal": 0,
+      "OPMD": 57,
+      "Dysplasia": 89,
+      "OSCC": 91
+    },
+    "rahman_oral_histo": {
+      "Normal": 275,
+      "OPMD": 0,
+      "Dysplasia": 0,
+      "OSCC": 919
+    }
+  },
+  "modality_counts": {
+    "histopathology": 1431
+  },
+  "flags": [
+    "SOURCE_SHORTCUT_RISK: class 'Normal' comes from a single source dataset",
+    "SOURCE_SHORTCUT_RISK: class 'OPMD' comes from a single source dataset",
+    "SOURCE_SHORTCUT_RISK: class 'Dysplasia' comes from a single source dataset",
+    "GROUPS_APPROXIMATE: 83% of images grouped by sequence/visual clusters clusters (heuristic, not real patient ids) -> leakage protection UNVERIFIED (see eval-grouping)",
+    "train: 1143 images (79.9%)",
+    "val: 143 images (10.0%)",
+    "test: 145 images (10.1%)"
+  ]
+}

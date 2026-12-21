@@ -14,6 +14,7 @@ def audit(df: pd.DataFrame, rejects: pd.DataFrame, cfg: dict, out_dir: str | Pat
     cls_source = pd.crosstab(df["label"], df["source_dataset"]).reindex(classes).fillna(0).astype(int)
     per_patient = df.groupby("patient_id").size()
     proxy_frac = float((df["group_quality"] == "per_image_proxy").mean())
+    cluster_frac = float((df["group_quality"] == "approx_cluster").mean())
 
     flags = []
     # Shortcut risk: a class that comes from only one source can be "learned" via stain/scanner.
@@ -24,6 +25,9 @@ def audit(df: pd.DataFrame, rejects: pd.DataFrame, cfg: dict, out_dir: str | Pat
     if proxy_frac > 0:
         flags.append(f"PATIENT_ID_PROXY: {proxy_frac:.0%} of images have no real patient id "
                      f"(each image treated as its own group) -> possible same-patient leakage")
+    if cluster_frac > 0:
+        flags.append(f"GROUPS_APPROXIMATE: {cluster_frac:.0%} of images grouped by sequence/visual clusters "
+                     f"clusters (heuristic, not real patient ids) -> leakage protection UNVERIFIED (see eval-grouping)")
     for sp in ("train", "val", "test"):
         n = int((df["split"] == sp).sum())
         flags.append(f"{sp}: {n} images ({n/len(df):.1%})")
@@ -33,6 +37,8 @@ def audit(df: pd.DataFrame, rejects: pd.DataFrame, cfg: dict, out_dir: str | Pat
         "n_patients": int(df["patient_id"].nunique()),
         "n_rejected": int(len(rejects)),
         "reject_reasons": rejects["reject_reason"].value_counts().to_dict() if len(rejects) else {},
+        "group_quality_counts": df["group_quality"].value_counts().to_dict(),
+        "largest_group": int(per_patient.max()),
         "images_per_patient": {"min": int(per_patient.min()), "median": float(per_patient.median()),
                                "max": int(per_patient.max())},
         "class_x_split": cls_split.to_dict(),

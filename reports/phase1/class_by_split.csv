@@ -1,0 +1,5 @@
+label,test,train,val
+Normal,27,219,29
+OPMD,8,43,6
+Dysplasia,10,71,8
+OSCC,100,810,100

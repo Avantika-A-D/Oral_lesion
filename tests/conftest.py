@@ -35,6 +35,7 @@ def synth_cfg(tmp_path):
                 seed += 1
                 _img(ra / mag / cls / f"{cls}_{mag}_{i}.jpg", seed)
     cfg["datasets"]["ndb_ufes"]["root"] = str(nd)
+    cfg["datasets"]["ndb_ufes"]["metadata_csv"] = str(nd / "ndb-ufes.csv")
     cfg["datasets"]["rahman_oral_histo"]["root"] = str(ra)
     cfg["paths"]["manifests"] = str(tmp_path / "manifests")
     cfg["paths"]["reports"] = str(tmp_path / "reports")
