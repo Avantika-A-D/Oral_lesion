@@ -15,9 +15,12 @@ def main():
     ap.add_argument("--preprocess-config", default="configs/preprocess.yaml")
     ap.add_argument("--manifest", default=None)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--seed", type=int, default=None, help="override seed (splits stay fixed; only init/shuffle/augmentation change)")
     ap.add_argument("--smoke", action="store_true", help="1+1 epochs, random weights")
     a = ap.parse_args()
     tcfg = yaml.safe_load(open(a.train_config)); pcfg = yaml.safe_load(open(a.preprocess_config))
+    if a.seed is not None:
+        tcfg["seed"] = a.seed; pcfg["seed"] = a.seed
     if a.smoke:
         tcfg["model"]["weights"] = None
         tcfg["stage_a"]["epochs"] = 1; tcfg["stage_b"]["epochs"] = 1
