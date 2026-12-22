@@ -1,0 +1,35 @@
+seed: 42
+classes: [Normal, OPMD, Dysplasia, OSCC]   # must match configs/preprocess.yaml
+
+model:
+  weights: imagenet        # imagenet | null  (null = random init; used by CPU tests)
+  dropout: 0.3
+  head_units: 256          # 0 = no hidden Dense layer, just pooling -> logits
+
+loss:
+  name: cross_entropy      # cross_entropy | focal
+  focal_gamma: 2.0
+
+class_weight: balanced     # none | balanced | sqrt_balanced   (computed on the TRAIN split only)
+
+stage_a:                   # frozen backbone, train the new head
+  epochs: 15
+  learning_rate: 1.0e-3
+
+stage_b:                   # fine-tune top of the backbone (BatchNorm layers stay frozen)
+  epochs: 30
+  learning_rate: 3.0e-5
+  unfreeze_layers: 60      # number of top backbone layers made trainable
+
+callbacks:
+  early_stopping_patience: 8
+  reduce_lr_patience: 3
+  reduce_lr_factor: 0.3
+  min_lr: 1.0e-7
+
+calibration:
+  n_bins: 15
+review:
+  default_threshold: 0.70  # confidence below this => "specialist review"; tuned later on validation data
+
+output_dir: artifacts/run_001

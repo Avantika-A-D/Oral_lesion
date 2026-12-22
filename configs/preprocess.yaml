@@ -17,7 +17,7 @@ tiling:
   enabled: false
   patch_size: 512
   stride: 512
-  min_tissue_fraction: 0.15
+  min_tissue_fraction: 0.15   # drop mostly-white glass tiles (keeps best tile if all fail); 0 disables
 
 stain:
   enabled: false

@@ -1,0 +1,28 @@
+"""Train the classifier.  Run from the repo root, e.g. on a Colab/Kaggle GPU:
+
+    python scripts/train.py --manifest data/manifests/split_manifest.csv --out artifacts/run_001
+    python scripts/train.py --smoke      # tiny CPU run, random weights, to verify the plumbing
+"""
+import argparse, sys
+sys.path.insert(0, ".")
+import yaml
+from src.models.train import run_training
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--train-config", default="configs/train.yaml")
+    ap.add_argument("--preprocess-config", default="configs/preprocess.yaml")
+    ap.add_argument("--manifest", default=None)
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--smoke", action="store_true", help="1+1 epochs, random weights")
+    a = ap.parse_args()
+    tcfg = yaml.safe_load(open(a.train_config)); pcfg = yaml.safe_load(open(a.preprocess_config))
+    if a.smoke:
+        tcfg["model"]["weights"] = None
+        tcfg["stage_a"]["epochs"] = 1; tcfg["stage_b"]["epochs"] = 1
+    run_training(tcfg, pcfg, manifest=a.manifest, out_dir=a.out)
+
+
+if __name__ == "__main__":
+    main()
