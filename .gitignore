@@ -18,16 +18,15 @@ data/processed/
 data/manifests/
 
 # models and outputs (large; regenerate or store elsewhere)
-models/
-artifacts/
-checkpoints/
+/models/
+/artifacts/
+/checkpoints/
 *.keras
 *.h5
 *.weights.h5
-runs/
-mlruns/
-wandb/
-
+/runs/
+/mlruns/
+/wandb/
 # frontend
 node_modules/
 frontend/dist/

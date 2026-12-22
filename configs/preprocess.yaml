@@ -1,0 +1,34 @@
+seed: 42
+classes: [Normal, OPMD, Dysplasia, OSCC]
+
+manifest: data/manifests/split_manifest.csv
+image_size: [224, 224]
+denoise: none # none | median | nlm
+normalization: efficientnet # efficientnet | zero_one
+
+augmentation:
+  enabled: true
+  rotation_degrees: [-20, 20]
+  flip_horizontal: true
+  flip_vertical: true
+  zoom_range: [0.8, 1.2]
+
+tiling:
+  enabled: false
+  patch_size: 512
+  stride: 512
+  min_tissue_fraction: 0.15
+
+stain:
+  enabled: false
+  method: macenko
+  reference_stain_matrix:
+    - [0.5626, 0.2159]
+    - [0.7201, 0.8012]
+    - [0.4062, 0.5581]
+
+shuffle: true
+shuffle_buffer: 2048
+batch_size: 32
+cache: true
+drop_remainder: false
