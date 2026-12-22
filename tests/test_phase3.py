@@ -159,7 +159,7 @@ def _fake_backbone(monkeypatch):
         x = layers.Conv2D(8, 3, strides=4, padding="same", activation="relu")(x)
         x = layers.BatchNormalization()(x)
         x = layers.Conv2D(16, 3, strides=2, padding="same", activation="relu")(x)
-        return keras.Model(i, x, name=kw["name"])
+        return keras.Model(i, x, name=kw.get("name", "fake_backbone"))
     monkeypatch.setattr(keras.applications, "EfficientNetB0", fake)
 
 
@@ -195,3 +195,22 @@ def test_colab_notebook_is_valid_json_and_uses_smoke_then_real_run():
     nb = json.load(open("notebooks/train_colab.ipynb"))
     src = "\n".join("".join(c["source"]) for c in nb["cells"])
     assert nb["nbformat"] == 4 and "scripts/train.py --smoke" in src and "split_manifest.csv" in src
+    assert "grep -vi tensorflow" in src and "assert gpus" in src and "missing files" in src
+
+
+def test_imagenet_weights_file_name_is_the_official_one(monkeypatch):
+    """Regression: naming the backbone 'backbone' made Keras request backbone_notop.h5 (HTTP 403)."""
+    fu = pytest.importorskip("keras.src.utils.file_utils")
+    seen = []
+
+    def fake_get_file(fname=None, origin=None, *a, **k):
+        seen.append(fname or str(origin)); raise RuntimeError("stop-after-capture")
+
+    monkeypatch.setattr(fu, "get_file", fake_get_file)
+    with pytest.raises(RuntimeError, match="stop-after-capture"):
+        build_model({"weights": "imagenet"}, image_size=(224, 224), num_classes=4)
+    assert seen and seen[0].startswith("efficientnetb0") and "notop" in seen[0]
+
+
+def test_backbone_layer_is_named_backbone_after_wrapping(model):
+    assert model.get_layer(BACKBONE).name == "backbone" and model.get_layer("head").name == "head"

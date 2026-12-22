@@ -31,10 +31,13 @@ def build_model(model_cfg: dict, *, image_size, num_classes: int, normalization:
     inputs = keras.Input((h, w, 3), name="image")
     x = layers.Rescaling(255.0, name=TO_255)(inputs) if normalization == "zero_one" else inputs
 
-    kwargs = dict(include_top=False, weights=weights, input_shape=(h, w, 3), name=BACKBONE)
+    # NOTE: keep the application's DEFAULT name while it builds. Keras derives the ImageNet weights
+    # file name from it ("efficientnetb0_notop.h5"); a custom name makes the download URL 404/403.
+    kwargs = dict(include_top=False, weights=weights, input_shape=(h, w, 3))
     if "include_preprocessing" in inspect.signature(keras.applications.EfficientNetB0).parameters:
         kwargs["include_preprocessing"] = True     # older Keras versions; newer ones always include it
-    backbone = keras.applications.EfficientNetB0(**kwargs)
+    base = keras.applications.EfficientNetB0(**kwargs)
+    backbone = keras.Model(base.input, base.output, name=BACKBONE)   # same layers/weights, our name
     feats = backbone(x)
 
     feat_in = keras.Input(backbone.output_shape[1:], name="features")
